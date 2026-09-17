@@ -21,6 +21,7 @@ callable so this layer stays a thin cache around the existing engine.
 
 from __future__ import annotations
 
+import os as _os
 import threading
 import time as _time
 from datetime import datetime, timezone
@@ -97,7 +98,39 @@ def _run_lock_for(market_value: str, cache_key: str) -> threading.Lock:
 
 # Imported as read-only helpers (no scoring/engine behavior changes).
 from ..engine import _is_market_open, _market_now  # noqa: E402
-from ..market_session import trading_date_str  # noqa: E402
+from ..market_session import (  # noqa: E402
+    minutes_since_regular_close,
+    trading_date_str,
+)
+
+# --- Post-close refresh lock ------------------------------------------------ #
+#
+# After the regular session closes the background warmer starts fetching the
+# day's final candles for the whole universe. That fetch takes time, and if a
+# user pull-to-refresh (``force_refresh=true``) lands in this window it would
+# kick off a competing heavy live screen against half-fetched data. So for a
+# fixed window right after close we LOCK forced refreshes: the request is
+# served the latest saved snapshot with a "refreshing after close" notice
+# instead of running the engine. Normal (non-forced) reads are unaffected.
+#
+# Overridable via env ``TRADEWIZZ_POSTCLOSE_LOCK_MINUTES`` (default 120 = 2h).
+_POSTCLOSE_LOCK_MINUTES_DEFAULT = 120.0
+
+
+def _postclose_lock_minutes() -> float:
+    """Length of the post-close forced-refresh lock window, in minutes.
+
+    Read from env each call so ops can retune without a code change; falls back
+    to 120 (2 hours) on missing / invalid values. ``0`` disables the lock.
+    """
+    raw = _os.environ.get("TRADEWIZZ_POSTCLOSE_LOCK_MINUTES")
+    if raw is None or str(raw).strip() == "":
+        return _POSTCLOSE_LOCK_MINUTES_DEFAULT
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        return _POSTCLOSE_LOCK_MINUTES_DEFAULT
+    return val if val >= 0 else _POSTCLOSE_LOCK_MINUTES_DEFAULT
 
 # Type of the cache-only "latest candle timestamp" probe: market code
 # (e.g. "IDX") -> ISO timestamp string of the newest OHLCV candle currently in
@@ -276,6 +309,13 @@ NEXT_REFRESH_RULE = "Will refresh after next market close"
 FORCE_REFRESH_DENIED = (
     "Screening refresh is only allowed after market close."
 )
+# Shown when a forced refresh lands inside the post-close lock window: the
+# backend is still fetching the day's final data, so the refresh is held off
+# and the latest saved snapshot is returned instead.
+POSTCLOSE_LOCK_MESSAGE = (
+    "Market just closed — fetching final data. Refresh is locked for a short "
+    "while; showing the latest result."
+)
 
 
 def market_status(market: Market, now: Optional[datetime] = None) -> str:
@@ -359,6 +399,24 @@ class ScreenerCacheService:
             return self._now_provider(market)
         return _market_now(market)
 
+    def _postclose_lock_active(
+        self, market: Market, now: datetime
+    ) -> bool:
+        """True when we are inside the post-close forced-refresh lock window.
+
+        The window is ``[close, close + lock_minutes)`` on the trading day. In
+        it the warmer is fetching the day's final candles, so a user-forced
+        refresh is held off (served the latest snapshot) rather than launching
+        a competing heavy live screen. Disabled when lock_minutes <= 0.
+        """
+        lock_minutes = _postclose_lock_minutes()
+        if lock_minutes <= 0:
+            return False
+        elapsed = minutes_since_regular_close(market, now)
+        if elapsed is None:
+            return False
+        return elapsed < lock_minutes
+
     def get(
         self,
         market: Market,
@@ -375,10 +433,29 @@ class ScreenerCacheService:
 
         # --- Market CLOSED ----------------------------------------------- #
         if force_refresh:
-            # Allowed only when closed: run once, save, return fresh.
-            return self._run_and_save(
-                market, cache_key, status, today, force_refresh=True
-            )
+            # Post-close lock: for a window right after the regular close the
+            # backend is fetching the day's final data. A forced refresh in
+            # that window would race that fetch with a heavy live screen, so
+            # deny it and serve the latest saved snapshot with a notice. The
+            # next market-close warm still produces the fresh result normally.
+            if self._postclose_lock_active(market, now):
+                latest = self._store.latest(market.value, cache_key)
+                if latest is not None:
+                    return self._from_record(
+                        latest,
+                        cached=True,
+                        status=status,
+                        warning=POSTCLOSE_LOCK_MESSAGE,
+                    )
+                # No snapshot exists yet at all (cold start during the lock).
+                # Fall through to a single build so the app is not left empty;
+                # the lock only suppresses *redundant* forced refreshes.
+            else:
+                # Allowed only when closed & outside the lock window: run once,
+                # save, return fresh.
+                return self._run_and_save(
+                    market, cache_key, status, today, force_refresh=True
+                )
 
         # Reuse today's market-close snapshot if it already exists -- but only
         # if the underlying OHLCV/analyze data has not refreshed since it was

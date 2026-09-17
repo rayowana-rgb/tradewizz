@@ -22,6 +22,7 @@ from app.screener_cache import InMemoryScreenerSnapshotStore
 from app.screener_cache.service import (
     FORCE_REFRESH_DENIED,
     NEXT_REFRESH_RULE,
+    POSTCLOSE_LOCK_MESSAGE,
     REASON_OPEN,
     ScreenerCacheService,
     make_cache_key,
@@ -31,8 +32,11 @@ HK = ZoneInfo("Asia/Hong_Kong")
 
 # A weekday during HKEX hours (09:00-16:00 local) -> OPEN.
 OPEN_TIME = datetime(2026, 6, 8, 11, 0, tzinfo=HK)  # Monday 11:00 HKT
-# Same weekday after the close -> CLOSED.
+# Same weekday after the close -> CLOSED. HKEX closes 16:00; 18:00 is exactly
+# 120 min after close, i.e. just OUTSIDE the default 2-hour post-close lock.
 CLOSED_TIME = datetime(2026, 6, 8, 18, 0, tzinfo=HK)  # Monday 18:00 HKT
+# 16:30 HKT is 30 min after the 16:00 close -> INSIDE the post-close lock.
+LOCKED_TIME = datetime(2026, 6, 8, 16, 30, tzinfo=HK)  # Monday 16:30 HKT
 NEXT_DAY_CLOSED = datetime(2026, 6, 9, 18, 0, tzinfo=HK)  # Tuesday 18:00 HKT
 
 
@@ -264,6 +268,80 @@ def test_force_refresh_denied_when_open():
     assert run.calls == 1  # did NOT screen
     assert res.cached is True
     assert res.warning == FORCE_REFRESH_DENIED
+
+
+# --------------------------------------------------------------------------- #
+# Post-close refresh lock: for 2h after close a forced refresh is held off so  #
+# the backend can finish fetching the day's final data.                       #
+# --------------------------------------------------------------------------- #
+def test_postclose_lock_denies_forced_refresh_and_serves_latest():
+    store = InMemoryScreenerSnapshotStore()
+    run = _Counter()
+
+    # Seed a market-close snapshot at the close instant (16:00 = inside lock).
+    seed_svc = _service(store, run, LOCKED_TIME)
+    seeded = seed_svc.get(Market.HKEX, KEY)
+    assert run.calls == 1  # one build to seed
+    gen = seeded.generated_at
+
+    # A forced refresh 30 min after close is INSIDE the lock window -> it must
+    # NOT re-run the engine; it returns the latest snapshot + a lock notice.
+    res = seed_svc.get(Market.HKEX, KEY, force_refresh=True)
+    assert run.calls == 1  # engine did NOT run again
+    assert res.cached is True
+    assert res.warning == POSTCLOSE_LOCK_MESSAGE
+    assert res.generated_at == gen  # same frozen snapshot
+
+
+def test_postclose_lock_allows_forced_refresh_after_window():
+    store = InMemoryScreenerSnapshotStore()
+    run = _Counter()
+
+    # Seed at 16:30 (inside lock).
+    _service(store, run, LOCKED_TIME).get(Market.HKEX, KEY)
+    assert run.calls == 1
+
+    # 18:00 = 120 min after the 16:00 close -> lock has released; a forced
+    # refresh is allowed and re-runs the engine.
+    res = _service(store, run, CLOSED_TIME).get(
+        Market.HKEX, KEY, force_refresh=True
+    )
+    assert run.calls == 2  # forced a fresh run once the lock lifted
+    assert res.cached is False
+    assert res.warning is None
+
+
+def test_postclose_lock_does_not_block_normal_reads():
+    """The lock only gates force_refresh; ordinary reads still build/serve."""
+    store = InMemoryScreenerSnapshotStore()
+    run = _Counter()
+    svc = _service(store, run, LOCKED_TIME)
+
+    # First normal read inside the lock window still builds the snapshot once
+    # (so the app is never left empty), then reuses it.
+    first = svc.get(Market.HKEX, KEY)
+    assert run.calls == 1
+    assert first.cached is False
+    second = svc.get(Market.HKEX, KEY)
+    assert run.calls == 1  # reused, no rerun
+    assert second.cached is True
+
+
+def test_postclose_lock_disabled_via_env(monkeypatch):
+    """Setting the lock window to 0 disables the lock entirely."""
+    monkeypatch.setenv("TRADEWIZZ_POSTCLOSE_LOCK_MINUTES", "0")
+    store = InMemoryScreenerSnapshotStore()
+    run = _Counter()
+    svc = _service(store, run, LOCKED_TIME)
+
+    svc.get(Market.HKEX, KEY)  # seed
+    assert run.calls == 1
+
+    # With the lock disabled, a forced refresh inside the old window runs.
+    res = svc.get(Market.HKEX, KEY, force_refresh=True)
+    assert run.calls == 2
+    assert res.cached is False
+    assert res.warning is None
 
 
 # --------------------------------------------------------------------------- #

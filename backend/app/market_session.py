@@ -154,6 +154,37 @@ def is_session_open(market, now: Optional[datetime] = None) -> bool:
     return get_market_session_state(market, now) is MarketSessionState.OPEN
 
 
+def minutes_since_regular_close(
+    market, now: Optional[datetime] = None
+) -> Optional[float]:
+    """Minutes elapsed since TODAY's regular-session close, else ``None``.
+
+    Used for the post-close *refresh lock*: for a fixed window right after the
+    regular close the backend is busy fetching the day's final candles, so a
+    user-triggered refresh should be denied to give that fetch room.
+
+    Returns:
+      * ``float`` minutes (>= 0) when ``now`` is on a weekday and at/after the
+        market's regular ``close`` time (this covers POST_MARKET *and* the
+        later CLOSED part of the same evening).
+      * ``None`` when the comparison is not meaningful for a fresh-close lock:
+        weekends, before today's close, or when ``now`` has already rolled past
+        midnight into the next calendar day (so a stale lock never lingers into
+        the following morning).
+    """
+    sess = _SESSIONS[_market_code(market)]
+    cur = now if now is not None else market_now(market)
+    if not _is_weekday(cur.date()):
+        return None
+    t = cur.timetz().replace(tzinfo=None) if cur.tzinfo else cur.time()
+    if t < sess.close:
+        # Before the close (pre-market / open / not yet closed today).
+        return None
+    close_dt = datetime.combine(cur.date(), sess.close)
+    cur_naive = datetime.combine(cur.date(), t)
+    return max(0.0, (cur_naive - close_dt).total_seconds() / 60.0)
+
+
 def current_trading_date(market, now: Optional[datetime] = None) -> date:
     """The trading date a cache entry should be keyed on.
 
