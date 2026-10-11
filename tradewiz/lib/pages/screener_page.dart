@@ -990,10 +990,12 @@ class _ScreenerPageState extends State<ScreenerPage> {
     return RefreshIndicator(
       onRefresh: _run,
       child: ListView.separated(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, TWSpace.xxxxl + bottomInset),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, TWSpace.xxxxl + bottomInset),
         // +1 for the footer (count + optional Load More).
         itemCount: matches.length + 1,
-        separatorBuilder: (_, index) => const SizedBox(height: 12),
+        // Roomier gap between recommendation cards so the list breathes and
+        // each idea reads as its own block.
+        separatorBuilder: (_, index) => const SizedBox(height: TWSpace.lg),
         itemBuilder: (_, i) {
           if (i < matches.length) {
             final match = matches[i];
@@ -2246,7 +2248,7 @@ class _MatchCard extends StatelessWidget {
     final sign = match.isUp ? '+' : '';
     return TWFloatingCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(TWSpace.lg),
+      padding: const EdgeInsets.all(TWSpace.xl),
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -2257,6 +2259,7 @@ class _MatchCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(match.symbol, style: TWType.title3),
+                      const SizedBox(height: 2),
                       Text(
                         match.name,
                         maxLines: 1,
@@ -2292,13 +2295,13 @@ class _MatchCard extends StatelessWidget {
             // Tight-Stop Swing: when the mode is on, surface the fit gauge +
             // ATR% so the basis for the ranking is visible (no hidden magic).
             if (swingMode && match.hasSwingFit) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: TWSpace.md),
               _SwingFitBar(match: match),
             ],
             // Phase 9A: Explore score breakdown (Final = Base + Bonus +
             // Conviction). Only shown when the server sent the overlay.
             if (match.finalScore != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: TWSpace.md),
               _ScoreBreakdown(match: match),
             ],
             // Phase 12 (Task A + C): technical-confirmation transparency. Show
@@ -2307,11 +2310,11 @@ class _MatchCard extends StatelessWidget {
             // user can see WHY a name is bullish -- not just a score.
             if (match.hasConfirmationBreakdown &&
                 match.confirmationsFired > 0) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: TWSpace.md),
               _ConfirmationsBlock(match: match),
             ],
             if (match.exploreTags.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: TWSpace.md),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
