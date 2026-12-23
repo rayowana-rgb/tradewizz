@@ -1,0 +1,216 @@
+<svg width="1024" height="500" viewBox="0 0 1024 500" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <!-- Blue -> purple background gradient (Wizard Terminal) -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0"   stop-color="#0a1124"/>
+      <stop offset="0.42" stop-color="#1b1f4a"/>
+      <stop offset="0.74" stop-color="#3a2470"/>
+      <stop offset="1"   stop-color="#1a1240"/>
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="0.22" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#3b82f6" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowPurple" cx="0.8" cy="0.85" r="0.7">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGreen" cx="0.92" cy="0.15" r="0.55">
+      <stop offset="0" stop-color="#22c55e" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#22c55e" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#22c55e"/>
+    </linearGradient>
+    <linearGradient id="brandV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+
+    <!-- Glass panel fills -->
+    <linearGradient id="glass" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="glassEdge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.22"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="0.38" cy="0.32" r="0.85">
+      <stop offset="0" stop-color="#243056" stop-opacity="0.92"/>
+      <stop offset="0.6" stop-color="#161a38" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#0d1024" stop-opacity="0.95"/>
+    </radialGradient>
+
+    <!-- Hat metallic -->
+    <linearGradient id="hat" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#f4f7ff"/>
+      <stop offset="0.55" stop-color="#c4cee2"/>
+      <stop offset="1" stop-color="#8ea0c6"/>
+    </linearGradient>
+
+    <!-- candle gradients -->
+    <linearGradient id="up" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#22c55e"/>
+    </linearGradient>
+    <linearGradient id="down" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fb7185"/>
+      <stop offset="1" stop-color="#ef4444"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="blurBig" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <filter id="ds" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1024" height="500" fill="url(#bg)"/>
+  <rect width="1024" height="500" fill="url(#glowBlue)"/>
+  <rect width="1024" height="500" fill="url(#glowPurple)"/>
+  <rect width="1024" height="500" fill="url(#glowGreen)"/>
+
+  <!-- subtle grid (terminal) -->
+  <g stroke="#9fb3ff" stroke-opacity="0.06" stroke-width="1">
+    <line x1="0" y1="125" x2="1024" y2="125"/>
+    <line x1="0" y1="250" x2="1024" y2="250"/>
+    <line x1="0" y1="375" x2="1024" y2="375"/>
+    <line x1="170" y1="0" x2="170" y2="500"/>
+    <line x1="341" y1="0" x2="341" y2="500"/>
+    <line x1="512" y1="0" x2="512" y2="500"/>
+    <line x1="683" y1="0" x2="683" y2="500"/>
+    <line x1="853" y1="0" x2="853" y2="500"/>
+  </g>
+
+  <!-- ================= BACKGROUND MARKET DATA (subtle, right side) ================= -->
+  <g opacity="0.9">
+    <!-- area under line -->
+    <path d="M560,372 L620,348 L680,360 L740,322 L800,338 L860,278 L920,296 L980,236 L1014,256 L1014,448 L560,448 Z"
+          fill="url(#area)"/>
+    <!-- rising line chart -->
+    <path d="M560,372 L620,348 L680,360 L740,322 L800,338 L860,278 L920,296 L980,236 L1014,256"
+          fill="none" stroke="url(#brand)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+    <g fill="#a7f3d0">
+      <circle cx="740" cy="322" r="3.2"/>
+      <circle cx="860" cy="278" r="3.2"/>
+      <circle cx="980" cy="236" r="3.6"/>
+    </g>
+
+    <!-- candlesticks integrated subtly -->
+    <g stroke-width="2.4" opacity="0.55">
+      <!-- wick + body sets -->
+      <line x1="588" y1="150" x2="588" y2="205" stroke="#34d399"/>
+      <rect x="582" y="162" width="12" height="34" rx="2" fill="url(#up)"/>
+      <line x1="624" y1="140" x2="624" y2="200" stroke="#fb7185"/>
+      <rect x="618" y="150" width="12" height="40" rx="2" fill="url(#down)"/>
+      <line x1="660" y1="120" x2="660" y2="185" stroke="#34d399"/>
+      <rect x="654" y="130" width="12" height="46" rx="2" fill="url(#up)"/>
+      <line x1="696" y1="135" x2="696" y2="195" stroke="#fb7185"/>
+      <rect x="690" y="148" width="12" height="34" rx="2" fill="url(#down)"/>
+      <line x1="732" y1="110" x2="732" y2="170" stroke="#34d399"/>
+      <rect x="726" y="118" width="12" height="44" rx="2" fill="url(#up)"/>
+    </g>
+
+    <!-- faint ticker / data chips -->
+    <g opacity="0.5" font-family="Menlo, ui-monospace, monospace" font-size="13" fill="#9fb3ff">
+      <text x="800" y="100">IDX  +1.8%</text>
+      <text x="800" y="122">NDQ  +0.9%</text>
+    </g>
+  </g>
+
+  <!-- ================= GLASS PANEL (center) ================= -->
+  <g filter="url(#ds)">
+    <rect x="310" y="150" width="430" height="210" rx="26" fill="url(#glass)" stroke="url(#glassEdge)" stroke-width="1.5"/>
+  </g>
+
+  <!-- ================= WIZARD ICON (left) on glass orb ================= -->
+  <g transform="translate(170,250)">
+    <!-- glow -->
+    <circle cx="0" cy="0" r="150" fill="url(#brand)" opacity="0.28" filter="url(#blurBig)"/>
+    <!-- glass orb -->
+    <circle cx="0" cy="0" r="118" fill="url(#orb)" stroke="url(#glassEdge)" stroke-width="2.5" filter="url(#ds)"/>
+    <circle cx="0" cy="0" r="118" fill="none" stroke="#60a5fa" stroke-opacity="0.25" stroke-width="1"/>
+    <!-- top sheen -->
+    <ellipse cx="-26" cy="-46" rx="78" ry="40" fill="#ffffff" opacity="0.08"/>
+
+    <!-- WIZARD MARK -->
+    <g transform="translate(0,2)">
+      <!-- hat cone (pointier, bent tip like brand mark) -->
+      <path d="M2,-100 C 8,-86 -2,-78 8,-70 C 30,-52 46,-40 52,-18 L -56,-18 C -52,-48 -34,-78 2,-100 Z"
+            fill="url(#hat)" stroke="#0d1530" stroke-width="3.4" stroke-linejoin="round"/>
+      <!-- hat fold highlight -->
+      <path d="M2,-94 C 6,-82 0,-74 6,-66 C 22,-50 34,-40 39,-24 L 12,-24 C 8,-52 4,-76 2,-94 Z" fill="#ffffff" opacity="0.32"/>
+      <!-- hat band buckle -->
+      <rect x="-9" y="-28" width="18" height="13" rx="2.5" fill="#9fb0d4" stroke="#0d1530" stroke-width="2.4"/>
+      <!-- brim -->
+      <path d="M-78,-12 C -40,-30 40,-30 78,-12 C 50,4 -50,4 -78,-12 Z"
+            fill="url(#hat)" stroke="#0d1530" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M-70,-12 C -36,-25 36,-25 70,-12" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2"/>
+
+      <!-- magic wand from hat -->
+      <line x1="50" y1="-40" x2="86" y2="-86" stroke="#0d1530" stroke-width="6" stroke-linecap="round"/>
+      <line x1="50" y1="-40" x2="86" y2="-86" stroke="url(#brandV)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="86" cy="-86" r="7.5" fill="#f4f7ff" stroke="#0d1530" stroke-width="2.4"/>
+      <circle cx="68" cy="-63" r="5" fill="#a7f3d0" stroke="#0d1530" stroke-width="2"/>
+
+      <!-- all-seeing eye -->
+      <circle cx="0" cy="6" r="26" fill="#0d1530" stroke="url(#glassEdge)" stroke-width="2"/>
+      <circle cx="0" cy="6" r="16" fill="none" stroke="url(#brandV)" stroke-width="5"/>
+      <circle cx="0" cy="6" r="5.5" fill="#a7f3d0"/>
+
+      <!-- chart constellation (beard) -->
+      <polyline points="-66,58 -40,40 -16,52 8,34 34,46 58,26"
+                fill="none" stroke="url(#brand)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#f4f7ff" stroke="#0d1530" stroke-width="2.4">
+        <circle cx="-66" cy="58" r="6"/>
+        <circle cx="-40" cy="40" r="6"/>
+        <circle cx="-16" cy="52" r="6"/>
+        <circle cx="8" cy="34" r="6"/>
+        <circle cx="34" cy="46" r="6"/>
+        <circle cx="58" cy="26" r="7"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ================= TEXT ================= -->
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <!-- small eyebrow -->
+    <text x="334" y="196" fill="#34d399" font-size="17" font-weight="700" letter-spacing="3">TRADEWIZZ</text>
+
+    <!-- Headline -->
+    <text x="332" y="252" fill="#ffffff" font-size="52" font-weight="800" letter-spacing="-1.2">AI-Powered</text>
+    <text x="332" y="312" font-size="52" font-weight="800" letter-spacing="-1.2" fill="url(#brand)">Market Intelligence</text>
+
+    <!-- Subheadline pills -->
+    <g transform="translate(334,338)">
+      <g>
+        <rect x="0" y="0" width="118" height="34" rx="17" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/>
+        <text x="59" y="22" text-anchor="middle" fill="#dbe4f7" font-size="15" font-weight="600">Screener</text>
+      </g>
+      <g transform="translate(132,0)">
+        <rect x="0" y="0" width="120" height="34" rx="17" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/>
+        <text x="60" y="22" text-anchor="middle" fill="#dbe4f7" font-size="15" font-weight="600">Watchlist</text>
+      </g>
+      <g transform="translate(266,0)">
+        <rect x="0" y="0" width="196" height="34" rx="17" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/>
+        <text x="98" y="22" text-anchor="middle" fill="#dbe4f7" font-size="15" font-weight="600">Simulated Portfolio</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- thin brand baseline accent -->
+  <rect x="0" y="496" width="1024" height="4" fill="url(#brand)" opacity="0.8"/>
+</svg>
