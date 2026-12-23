@@ -1,0 +1,24 @@
+# macOS and agent state
+.DS_Store
+/.openclaw/
+
+# Temporary files
+/tmp/
+
+# Android build reports
+/tradewiz/android/build/
+
+# Backend output, logs and downloaded source lists
+/backend/uvicorn.log
+/backend/analyze.json
+/backend/screen.json
+/backend/nasdaqlisted.txt
+/backend/otherlisted.txt
+
+# Backend runtime data (may contain portfolio data)
+/backend/data/cdn/
+/backend/data/snapshots/
+/backend/data/momentum_holdings.json
+/backend/data/moomoo_equity.json
+/backend/data/moomoo_sleeves.json
+/backend/data/moomoo_sltp.json
