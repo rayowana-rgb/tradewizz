@@ -1,0 +1,58 @@
+{
+  "universe_symbols": 343,
+  "rebalances": 231,
+  "cost_bps_per_side": 10.0,
+  "data_window": {
+    "first": "2007-02-28",
+    "last": "2026-06-02"
+  },
+  "net_of_cost": {
+    "benchmark_equal_weight": {
+      "n": 231,
+      "mean_per_hold": 0.0158,
+      "worst": -0.3118,
+      "cum_return": 24.3575,
+      "sharpe_annual_proxy": 0.95
+    },
+    "momentum_top_decile": {
+      "n": 231,
+      "mean_per_hold": 0.02419,
+      "worst": -0.366,
+      "cum_return": 93.4508,
+      "sharpe_annual_proxy": 0.892
+    },
+    "vpa_wyckoff_top_decile": {
+      "n": 231,
+      "mean_per_hold": 0.01631,
+      "worst": -0.353,
+      "cum_return": 20.9207,
+      "sharpe_annual_proxy": 0.744
+    }
+  },
+  "excess_over_benchmark": {
+    "momentum": {
+      "n": 231,
+      "mean_per_hold": 0.00839,
+      "worst": -0.2307,
+      "cum_return": 3.7274,
+      "sharpe_annual_proxy": 0.494,
+      "excess_t": 2.166
+    },
+    "vpa_wyckoff": {
+      "n": 231,
+      "mean_per_hold": 0.00052,
+      "worst": -0.1028,
+      "cum_return": -0.0871,
+      "sharpe_annual_proxy": 0.041,
+      "excess_t": 0.179
+    }
+  },
+  "vpa_minus_momentum_per_hold": {
+    "n": 231,
+    "mean_per_hold": -0.00788,
+    "worst": -0.2489,
+    "cum_return": -0.8876,
+    "sharpe_annual_proxy": -0.498,
+    "t_stat": -2.184
+  }
+}
